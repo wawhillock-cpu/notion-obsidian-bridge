@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "api_version": "2026-03-11",
+  "vault_path": "",
+  "output_folder": "Notion Reference",
+  "max_pages": 2000,
+  "max_blocks": 100000,
+  "interval_seconds": 3600,
+  "notion_home": "https://www.notion.so/",
+  "data_sources": [
+    {
+      "id": "00000000-0000-0000-0000-000000000064",
+      "folder": "Example Source 1"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000065",
+      "folder": "Example Source 2"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000066",
+      "folder": "Example Source 3"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000067",
+      "folder": "Example Source 4"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000068",
+      "folder": "Example Source 5"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000069",
+      "folder": "Example Source 6"
+    },
+    {
+      "id": "00000000-0000-0000-0000-00000000006a",
+      "folder": "Example Source 7"
+    }
+  ],
+  "pages": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000c8",
+      "folder": "Example Page 1",
+      "scope": "Personal",
+      "recursive": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-0000000000c9",
+      "folder": "Example Page 2",
+      "scope": "Personal",
+      "recursive": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-0000000000ca",
+      "folder": "Example Page 3",
+      "scope": "Personal",
+      "recursive": false
+    }
+  ]
+}

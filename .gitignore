@@ -1,0 +1,33 @@
+# Credentials and user configuration
+.env
+.env.*
+!.env.example
+defaults.local.json
+config.json
+token.dpapi
+*.pem
+*.key
+*.p12
+*.pfx
+# Local Python and OS artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+# Generated exports and state
+.obsidian/
+Notion Reference/
+vault/
+test-vault/
+test_vault/
+backups/
+backup/
+.backup/
+conflicts/
+state/
+manifest.json
+status.json
+*.zip
+*.log

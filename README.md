@@ -1,89 +1,65 @@
 # Notion–Obsidian Knowledge Bridge
 
-A cross-platform Python export tool for creating read-only local Markdown reference copies of Notion pages and databases in Obsidian. Designed to provide persistent context for humans and AI agents while keeping Notion authoritative.
+A Python tool for exporting Notion pages and databases into local Markdown reference copies for Obsidian. Notion remains authoritative; this is a one-way mirror, not a complete backup or two-way sync.
 
-**Status:** Tested prototype — 56/56 automated offline tests passed on December 8, 2026.
+**Status:** Tested source preview. The original implementation passed 56 offline tests on December 8, 2026. This release separates example configuration from private deployment data. Native setup and sustained live synchronization still require validation.
 
-**Publication note:** This repository currently contains project documentation only. Source code and runnable setup files are not yet publicly released; the commands below document the existing local implementation, not an installable public release.
+## Features
 
-## Why This Exists
-
-Notion provides structured tracking; Obsidian and local Markdown provide searchable offline reference material. The bridge eliminates repeated manual exports without claiming two-way synchronization or complete backup coverage.
-
-## Key Features
-
-- Read-only Notion API access, pagination and rate-limit handling.
-- State tracking, stable filenames, repeatable exports and Markdown conversion.
-- Conflict detection, backup protection and preservation of local edits.
-- macOS Keychain and launchd support; Windows DPAPI and Task Scheduler support in the implementation.
-- Offline unittest suite covering synthetic API responses, paths, manifests, conflicts, rate limits, safety checks and scheduler configuration.
+- Read-only Notion REST API requests, pagination and rate-limit handling.
+- Markdown conversion, stable filenames, manifest tracking and repeatable exports.
+- Preservation of local edits, conflict copies and backup protection.
+- macOS Keychain and launchd; Windows DPAPI and Task Scheduler.
+- Offline tests with synthetic API responses and temporary vaults.
 
 ## Architecture
 
-```text
-Notion pages and databases (read-only REST API)
-                    |
-          Pagination and validation
-                    |
-        Python bridge / Markdown renderer
-                    |
-      Local manifest, conflict and backup logic
-                    |
-          Obsidian reference Markdown
-                    |
-             Human and AI workflows
-```
+Notion REST API → validated page and block fetch → Python renderer → manifest and conflict protection → local Obsidian reference Markdown.
 
-## Tech Stack
+## Requirements and quick start
 
-Python 3.10+, standard-library HTTP and JSON handling, Notion REST API, Markdown, macOS Keychain, launchd, Windows DPAPI, Windows Task Scheduler, unittest.
-
-## Setup and Verification (existing local implementation)
-
-The following files exist in the private working implementation. They are not available in this documentation-only repository yet.
-
-1. Install Python 3.10 or newer.
-2. Create a read-only Notion integration and share only the intended pages/databases.
-3. Run `Setup.command` on macOS or `Setup.cmd` on Windows. Select the intended Obsidian vault and enter the token through the setup prompt. Never commit credentials or private workspace configuration.
-
-Run the offline suite from the local project directory:
+Python 3.10 or newer; Python standard library only. The engine and offline tests can run on Linux, macOS and Windows; the native installers are platform-specific. Use a disposable Obsidian vault for initial live trials.
 
 ```bash
+git clone https://github.com/wawhillock-cpu/notion-obsidian-bridge.git
+cd notion-obsidian-bridge
 python3 -m unittest -v test_bridge.py
 ```
 
-Observed result: 56 tests passed on Linux on December 8, 2026. The core and offline tests are cross-platform; OS-native setup commands must run on the corresponding operating system.
+Windows equivalent: `py -3 -m unittest -v test_bridge.py`.
 
-macOS:
-```bash
-python3 mac_setup.py dry-run
-python3 mac_setup.py sync
-python3 mac_setup.py status
-```
+The tests use no real credentials and make no live Notion calls. The expected original suite result is 56 tests passing.
 
-Windows:
-```powershell
-py -3 win_setup.py dry-run
-py -3 win_setup.py sync
-py -3 win_setup.py status
-```
+### Configure your own workspace
 
-Hourly refresh can be enabled through the corresponding Enable-Auto-Sync launcher. Check status after the first scheduled run.
+1. Create a Notion internal connection with Read content only; share only the intended pages and data sources.
+2. Copy `defaults.json` to `defaults.local.json` (ignored by Git). The tracked defaults contain synthetic UUIDs, not working Notion IDs.
+3. In the local copy, replace example data sources and pages with your own IDs and folder names, remove unused examples, set `notion_home` to your Notion page URL, and keep the output folder separate from personal notes. New setup rejects synthetic IDs. The `api_version` is the version used by the original implementation; validate live API compatibility before trusting a deployment.
+4. Run the appropriate platform installer, select an existing vault, and enter the token only at the hidden prompt. The release preview uses separate app storage and scheduling names from the original private deployment. Review the first sync before enabling automatic refresh.
 
-## Security and Data Hygiene
+| Action | macOS | Windows |
+| --- | --- | --- |
+| First setup | `python3 mac_setup.py setup` | `py -3 win_setup.py setup` |
+| Preview | `python3 mac_setup.py dry-run` | `py -3 win_setup.py dry-run` |
+| Manual sync | `python3 mac_setup.py sync` | `py -3 win_setup.py sync` |
+| Status | `python3 mac_setup.py status` | `py -3 win_setup.py status` |
+| Enable hourly refresh | `python3 mac_setup.py enable` | `py -3 win_setup.py enable` |
+| Pause hourly refresh | `python3 mac_setup.py pause` | `py -3 win_setup.py pause` |
 
-- Read-only Notion access scoped to explicitly shared content.
-- OS-native credential storage outside the vault.
-- Preserve locally edited generated files; retain incoming conflicting copies separately.
-- Keep private records, live configuration, tokens and personal identifiers out of public releases.
-- Not a complete backup: attachments, comments, permissions and version history remain in Notion.
+The initial setup performs a live refresh after access checks. Use a fresh test vault rather than an existing managed reference folder. No dedicated Linux installer is included.
 
-## Validation and Roadmap
+## Privacy and safety
 
-Verified: 56 offline tests passing; core cross-platform compatibility tests; separate macOS Keychain and launchd checks. Offline tests are not proof of unattended live sync or native Windows installation.
+The bridge only reads Notion. Tokens are stored using platform-native credential protection outside the vault. Never commit real source IDs, tokens, local configuration or generated notes. Generated reference copies may themselves contain private information; keep the vault out of this repository. Conflict detection and backups reduce risk but do not replace an independent tested backup. Comments, permissions, version history and embedded media are not fully mirrored.
 
-Before public source release: sanitize defaults and examples, review source provenance and licensing, verify a fresh checkout, validate platform-specific setup and sustained live synchronization. No public source-code license has been selected.
+## Validation and limitations
 
-## How This Was Built
+The automated suite exercises pagination, rate limits, rendering, path traversal, conflicts, backup preservation and launch agent configuration using synthetic data. It does not validate actual Keychain/DPAPI, live API operation, every supported Notion block, or production scheduler operation. Native setup in this public preview and sustained real-world sync are not yet verified.
 
-I directed requirements, architecture decisions, security constraints, integration, troubleshooting and QA using AI coding assistants (Claude Code and ChatGPT/Codex). The implementation includes substantial AI-assisted development.
+## Development transparency
+
+I directed requirements, architecture decisions, integration, troubleshooting and QA with substantial assistance from AI coding tools. The public preview excludes private workspace configuration and data.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
