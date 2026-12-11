@@ -415,8 +415,8 @@ class WorkspaceTests(unittest.TestCase):
         self.api.pages.update({ident(2): page(2, scope="Work"), ident(3): page(3, scope="Unknown")})
         self.api.source_rows = list(self.api.pages.values())
         self.run_export()
-        self.assertIn("/Work/", str(self.managed_path(ident(2))))
-        self.assertIn("/Unsorted/", str(self.managed_path(ident(3))))
+        self.assertIn("/Work/", self.managed_path(ident(2)).as_posix())
+        self.assertIn("/Unsorted/", self.managed_path(ident(3)).as_posix())
 
     def test_internal_links_are_local_original_link_stays_online(self):
         self.api.pages[ident(2)] = page(2, title="Second")
